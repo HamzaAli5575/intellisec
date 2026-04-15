@@ -14,7 +14,17 @@ interface ModuleSection {
   cards: ModuleCard[];
 }
 
-export default function DashboardContent() {
+interface DashboardContentProps {
+  onNavigateToSecurityEvents?: () => void;
+  onNavigateToIntegrityMonitoring?: () => void;
+  onNavigateToAgents?: () => void;
+}
+
+export default function DashboardContent({ 
+  onNavigateToSecurityEvents,
+  onNavigateToIntegrityMonitoring,
+  onNavigateToAgents
+}: DashboardContentProps) {
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
 
   // EXACT STRUCTURE AS REQUESTED:
@@ -136,14 +146,36 @@ export default function DashboardContent() {
               {section.cards.map((card, cardIndex) => (
                 <div
                   key={cardIndex}
-                  className={`module-card ${hoveredCard === `${sectionIndex}-${cardIndex}` ? 'hovered' : ''}`}
+                  className={`module-card ${hoveredCard === `${sectionIndex}-${cardIndex}` ? 'hovered' : ''} ${
+                    (card.title === 'Security Events' || card.title === 'Integrity Monitoring' || card.title === 'Vulnerabilities' || card.title === 'MITRE ATT&CK') ? 'clickable-module-card' : ''
+                  }`}
                   onMouseEnter={() => setHoveredCard(`${sectionIndex}-${cardIndex}`)}
                   onMouseLeave={() => setHoveredCard(null)}
+                  onClick={() => {
+                    if (card.title === 'Security Events' && onNavigateToSecurityEvents) {
+                      onNavigateToSecurityEvents();
+                    } else if (card.title === 'Integrity Monitoring' && onNavigateToIntegrityMonitoring) {
+                      onNavigateToIntegrityMonitoring();
+                    } else if (card.title === 'Vulnerabilities' && onNavigateToSecurityEvents) {
+                      onNavigateToSecurityEvents();
+                    } else if (card.title === 'MITRE ATT&CK' && onNavigateToSecurityEvents) {
+                      onNavigateToSecurityEvents();
+                    } else if (card.title === 'Agents' && onNavigateToAgents) {
+                      onNavigateToAgents();
+                    }
+                  }}
                 >
                   <div className="card-icon-wrapper">
                     <Icon icon={card.icon} width={32} height={32} className="card-icon" />
                   </div>
-                  <h3 className="card-title">{card.title}</h3>
+                  <h3 className="card-title">
+                    {card.title}
+                    {(card.title === 'Security Events' || card.title === 'Integrity Monitoring') && (
+                      <span className="card-arrow-icon">
+                        <Icon icon="mdi:arrow-right" width={16} height={16} />
+                      </span>
+                    )}
+                  </h3>
                   <p className="card-description">{card.description}</p>
                 </div>
               ))}
@@ -160,6 +192,38 @@ export default function DashboardContent() {
         <div className="scan-line-dashboard" />
         <div className="grid-overlay-dashboard" />
       </div>
+
+      {/* Styles for Clickable Module Cards */}
+      <style jsx>{`
+        .clickable-module-card {
+          cursor: pointer;
+          transition: all 0.3s ease;
+          position: relative;
+        }
+
+        .clickable-module-card:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
+          border-color: rgba(220, 38, 38, 0.6) !important;
+        }
+
+        .clickable-module-card .card-title {
+          display: flex;
+          align-items: center;
+        }
+
+        .card-arrow-icon {
+          margin-left: 8px;
+          opacity: 0.6;
+          display: inline-flex;
+          align-items: center;
+          transition: opacity 0.2s ease;
+        }
+
+        .clickable-module-card:hover .card-arrow-icon {
+          opacity: 1;
+        }
+      `}</style>
     </div>
   );
 }

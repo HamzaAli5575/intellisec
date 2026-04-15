@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation';
 import { Icon } from '@iconify/react';
 import Sidebar from '@/components/Sidebar';
 import DashboardContent from '@/components/DashboardContent';
+import AgentsPage from '@/components/AgentsPage';
+import SecurityEventsPage from '@/components/SecurityEventsPage';
+import IntegrityMonitoringPage from '@/components/IntegrityMonitoringPage';
 
 /* ── Dropdown data ─────────────────────────────────────── */
 const NAV_ITEMS = [
@@ -29,7 +32,7 @@ const MODULES_PANEL = [
   },
   {
     title: 'Threat detection and response',
-    icon: 'mdi:file-document-outline',
+    icon: 'mdi:shield-alert-outline',
     items: ['Vulnerabilities', 'MITRE ATT&CK'],
   },
   {
@@ -39,8 +42,60 @@ const MODULES_PANEL = [
   },
 ];
 
+/* ── Management Panel ───────────────────────────────────── */
+const MANAGEMENT_PANEL = [
+  {
+    title: 'Administration',
+    icon: 'mdi:shield-account-outline',
+    items: ['Rules', 'Decoders', 'CDB lists', 'Groups', 'Configuration'],
+  },
+  {
+    title: 'Status and reports',
+    icon: 'mdi:chart-line',
+    items: ['Status', 'Cluster', 'Statistics', 'Logs', 'Reporting'],
+  },
+];
+
+/* ── Tools Panel ────────────────────────────────────────── */
+const TOOLS_PANEL = [
+  {
+    title: 'Development Tools',
+    icon: 'mdi:tools',
+    items: ['API Console', 'Ruleset Test'],
+  },
+];
+
+/* ── Security Panel ─────────────────────────────────────── */
+const SECURITY_PANEL = [
+  {
+    title: 'Access Control',
+    icon: 'mdi:shield-lock-outline',
+    items: ['Users', 'Roles', 'Policies', 'Roles mapping'],
+  },
+];
+
+/* ── Settings Panel ─────────────────────────────────────── */
+const SETTINGS_PANEL = [
+  {
+    title: 'System Configuration',
+    icon: 'mdi:cog-outline',
+    items: ['API configuration', 'Modules', 'Sample data', 'Configuration', 'Logs'],
+  },
+  {
+    title: 'Additional Options',
+    icon: 'mdi:dots-horizontal',
+    items: ['Miscellaneous', 'About'],
+  },
+];
+
 /* ── Header Dropdown Component ─────────────────────────── */
-function HeaderDropdown({ onClose }: { onClose: () => void }) {
+interface HeaderDropdownProps {
+  onClose: () => void;
+  onPageChange?: (page: 'dashboard' | 'agents' | 'security-events' | 'integrity-monitoring') => void;
+  onDropdownClose?: () => void;
+}
+
+function HeaderDropdown({ onClose, onPageChange, onDropdownClose }: HeaderDropdownProps) {
   const [activeNav, setActiveNav] = useState('modules');
   const ref = useRef<HTMLDivElement>(null);
 
@@ -92,7 +147,20 @@ function HeaderDropdown({ onClose }: { onClose: () => void }) {
                 <ul className="hd-section-items">
                   {section.items.map(item => (
                     <li key={item}>
-                      <button className="hd-section-link" onClick={onClose}>
+                      <button 
+                        className={`hd-section-link ${item === 'Security Events' ? 'security-events-link' : ''} ${item === 'Integrity Monitoring' ? 'integrity-monitoring-link' : ''}`}
+                        onClick={() => {
+                          if (item === 'Security Events') {
+                            if (onPageChange) onPageChange('security-events');
+                            if (onDropdownClose) onDropdownClose();
+                          } else if (item === 'Integrity Monitoring') {
+                            if (onPageChange) onPageChange('integrity-monitoring');
+                            if (onDropdownClose) onDropdownClose();
+                          } else {
+                            onClose();
+                          }
+                        }}
+                      >
                         {item}
                       </button>
                     </li>
@@ -104,13 +172,194 @@ function HeaderDropdown({ onClose }: { onClose: () => void }) {
         </div>
       )}
 
-      {/* Placeholder panel for other nav items */}
-      {activeNav !== 'modules' && (
-        <div className="hd-right hd-right-empty">
-          <Icon icon="mdi:tools" width={32} height={32} style={{ opacity: 0.2, color: '#dc2626' }} />
-          <p style={{ color: 'rgba(255,255,255,0.25)', fontSize: '13px', marginTop: '12px' }}>
-            {NAV_ITEMS.find(n => n.id === activeNav)?.label} — coming soon
-          </p>
+      {/* Right panel — agents 🚀 CLICKABLE! */}
+      {activeNav === 'agents' && (
+        <div className="hd-right">
+          <div className="hd-right-header">
+            <Icon icon="mdi:access-point" width={15} height={15} />
+            <span>Agents directory</span>
+          </div>
+          <div className="hd-modules-grid">
+            {/* Main Dashboard Link - Clickable Card */}
+            <div 
+              className="hd-section"
+              style={{ 
+                cursor: 'pointer',
+                border: '2px solid rgba(220, 38, 38, 0.4)',
+                background: 'linear-gradient(135deg, rgba(220, 38, 38, 0.1) 0%, transparent 100%)',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLElement).style.transform = 'translateY(-4px)';
+                (e.currentTarget as HTMLElement).style.boxShadow = '0 8px 25px rgba(220, 38, 38, 0.3)';
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLElement).style.transform = 'translateY(0)';
+                (e.currentTarget as HTMLElement).style.boxShadow = 'none';
+              }}
+              onClick={() => { 
+                if (onPageChange) onPageChange('agents'); 
+                if (onDropdownClose) onDropdownClose();
+              }}
+            >
+              <div className="hd-section-title">
+                <Icon icon="mdi:view-dashboard-outline" width={18} height={18} className="hd-section-icon" style={{color: '#dc2626'}} />
+                <span style={{fontWeight: 700, fontSize: '14px'}}>🚀 Agents Dashboard</span>
+              </div>
+              <p style={{fontSize: '12px', color: '#aaa', margin: '8px 0 0 0'}}>
+                Monitor agents • Real-time status • Deploy & manage
+              </p>
+            </div>
+
+            {/* Quick Links Section */}
+            <div className="hd-section">
+              <div className="hd-section-title">
+                <Icon icon="mdi:monitor-dashboard" width={15} height={15} className="hd-section-icon" />
+                <span>Overview</span>
+              </div>
+              <ul className="hd-section-items">
+                <li>
+                  <button 
+                    className="hd-section-link"
+                    onClick={() => { if (onPageChange) onPageChange('agents'); if (onClose) onClose(); }}
+                  >
+                    All Agents (5)
+                  </button>
+                </li>
+                <li>
+                  <button 
+                    className="hd-section-link"
+                    onClick={() => { if (onPageChange) onPageChange('agents'); if (onClose) onClose(); }}
+                  >
+                    Active Agents (3)
+                  </button>
+                </li>
+                <li><button className="hd-section-link">Disconnected (1)</button></li>
+                <li><button className="hd-section-link">Pending (1)</button></li>
+              </ul>
+            </div>
+
+            <div className="hd-section">
+              <div className="hd-section-title">
+                <Icon icon="mdi:tools" width={15} height={15} className="hd-section-icon" />
+                <span>Management</span>
+              </div>
+              <ul className="hd-section-items">
+                <li>
+                  <button 
+                    className="hd-section-link"
+                    onClick={() => { if (onPageChange) onPageChange('agents'); if (onClose) onClose(); }}
+                  >
+                    Deploy new agent
+                  </button>
+                </li>
+                <li><button className="hd-section-link">Agent groups</button></li>
+                <li><button className="hd-section-link">Configuration</button></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Right panel — management */}
+      {activeNav === 'management' && (
+        <div className="hd-right">
+          <div className="hd-right-header">
+            <Icon icon="mdi:cog-outline" width={15} height={15} />
+            <span>Management directory</span>
+          </div>
+          <div className="hd-modules-grid">
+            {MANAGEMENT_PANEL.map(section => (
+              <div key={section.title} className="hd-section">
+                <div className="hd-section-title">
+                  <Icon icon={section.icon} width={15} height={15} className="hd-section-icon" />
+                  <span>{section.title}</span>
+                </div>
+                <ul className="hd-section-items">
+                  {section.items.map(item => (
+                    <li key={item}>
+                      <button className="hd-section-link" onClick={onClose}>{item}</button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Right panel — tools */}
+      {activeNav === 'tools' && (
+        <div className="hd-right">
+          <div className="hd-right-header">
+            <Icon icon="mdi:code-greater-than" width={15} height={15} />
+            <span>Tools directory</span>
+          </div>
+          <div className="hd-modules-grid">
+            {TOOLS_PANEL.map(section => (
+              <div key={section.title} className="hd-section">
+                <div className="hd-section-title">
+                  <Icon icon={section.icon} width={15} height={15} className="hd-section-icon" />
+                  <span>{section.title}</span>
+                </div>
+                <ul className="hd-section-items">
+                  {section.items.map(item => (
+                    <li key={item}><button className="hd-section-link" onClick={onClose}>{item}</button></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Right panel — security */}
+      {activeNav === 'security' && (
+        <div className="hd-right">
+          <div className="hd-right-header">
+            <Icon icon="mdi:shield-outline" width={15} height={15} />
+            <span>Security directory</span>
+          </div>
+          <div className="hd-modules-grid">
+            {SECURITY_PANEL.map(section => (
+              <div key={section.title} className="hd-section">
+                <div className="hd-section-title">
+                  <Icon icon={section.icon} width={15} height={15} className="hd-section-icon" />
+                  <span>{section.title}</span>
+                </div>
+                <ul className="hd-section-items">
+                  {section.items.map(item => (
+                    <li key={item}><button className="hd-section-link" onClick={onClose}>{item}</button></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Right panel — settings */}
+      {activeNav === 'settings' && (
+        <div className="hd-right">
+          <div className="hd-right-header">
+            <Icon icon="mdi:tune-variant" width={15} height={15} />
+            <span>Settings directory</span>
+          </div>
+          <div className="hd-modules-grid">
+            {SETTINGS_PANEL.map(section => (
+              <div key={section.title} className="hd-section">
+                <div className="hd-section-title">
+                  <Icon icon={section.icon} width={15} height={15} className="hd-section-icon" />
+                  <span>{section.title}</span>
+                </div>
+                <ul className="hd-section-items">
+                  {section.items.map(item => (
+                    <li key={item}><button className="hd-section-link" onClick={onClose}>{item}</button></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -124,6 +373,7 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState<'dashboard' | 'agents' | 'security-events' | 'integrity-monitoring'>('dashboard');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -164,12 +414,18 @@ export default function DashboardPage() {
           <div className="header-left" style={{ position: 'relative' }}>
             <h1 className="header-title">
 
-              {/* ① HOME ICON — goes to '/' from any page */}
+              {/* ✅ HOME ICON - Smart Navigation (Works for ALL sub-pages!) */}
               <button
                 className="header-home-btn"
-                onClick={() => router.push('/')}
-                aria-label="Go to home"
-                title="Home"
+                onClick={() => {
+                  if (currentPage !== 'dashboard') {
+                    setCurrentPage('dashboard'); // From ANY sub-page → Dashboard
+                  } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' }); // On Dashboard → Stay
+                  }
+                }}
+                aria-label={currentPage !== 'dashboard' ? 'Back to Dashboard' : 'Home'}
+                title={currentPage !== 'dashboard' ? 'Back to Dashboard' : 'Home'}
               >
                 <Icon icon="mdi:home-outline" width={20} height={20} />
               </button>
@@ -177,7 +433,7 @@ export default function DashboardPage() {
               {/* Brand */}
               Intelli<span className="title-red">sec</span>
 
-              {/* ② ARROW — rotates when open, toggles dropdown */}
+              {/* ARROW — rotates when open, toggles dropdown */}
               <button
                 className="header-arrow-btn"
                 onClick={() => setIsDropdownOpen(p => !p)}
@@ -201,7 +457,11 @@ export default function DashboardPage() {
 
             {/* DROPDOWN — renders below header-left */}
             {isDropdownOpen && (
-              <HeaderDropdown onClose={() => setIsDropdownOpen(false)} />
+              <HeaderDropdown 
+                onClose={() => setIsDropdownOpen(false)} 
+                onPageChange={setCurrentPage}
+                onDropdownClose={() => setIsDropdownOpen(false)}
+              />
             )}
           </div>
 
@@ -222,8 +482,21 @@ export default function DashboardPage() {
           </div>
         </header>
 
+        {/* ✅ CONTENT AREA - Page Switching Logic (ALL 4 Pages!) */}
         <div className="content-scrollable">
-          <DashboardContent />
+          {currentPage === 'dashboard' ? (
+            <DashboardContent 
+              onNavigateToSecurityEvents={() => setCurrentPage('security-events')}
+              onNavigateToIntegrityMonitoring={() => setCurrentPage('integrity-monitoring')}
+              onNavigateToAgents={() => setCurrentPage('agents')}
+            />
+          ) : currentPage === 'agents' ? (
+            <AgentsPage onBack={() => setCurrentPage('dashboard')} />
+          ) : currentPage === 'security-events' ? (
+            <SecurityEventsPage onBack={() => setCurrentPage('dashboard')} />
+          ) : (
+            <IntegrityMonitoringPage onBack={() => setCurrentPage('dashboard')} />
+          )}
         </div>
       </div>
 

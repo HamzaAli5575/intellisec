@@ -140,7 +140,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
                item.submenu &&
                item.submenu.length > 0 && (
                 <div className="submenu-list">
-                  {item.submenu.map((subItem, subIndex) => (
+                  {item.submenu.map((subItem: string, subIndex: number) => (
                     <a
                       key={subIndex}
                       href="#"
